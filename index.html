@@ -612,22 +612,30 @@
   var autoField = form.querySelector('input[name="_autoresponse"]');
   if(autoField){
     autoField.value =
-      'Thanks for requesting your free DeedGuard title check.\n\n' +
-      'We\'ve received your request. A Florida real estate attorney\'s team will review the ' +
-      'public land records for your property and email you what\'s on file — any deeds, ' +
-      'mortgages, liens, or judgments recorded against it.\n\n' +
-      'What happens next:\n' +
-      '  1. We pull your property\'s current records (1–2 business days).\n' +
-      '  2. You get a plain-English summary of what\'s recorded.\n' +
-      '  3. If you want ongoing protection, we\'ll show you how DeedGuard watches your title ' +
-      'every few days — with a real attorney on call.\n\n' +
-      'No card was charged and you haven\'t signed up for anything. If you didn\'t request ' +
-      'this, just ignore this email.\n\n' +
-      '— DeedGuard USA\n' +
-      'Always Watching. Always Protected.\n' +
-      'admin@deedguard.us  |  https://deedguard.us\n\n' +
-      'This message is general information, not legal advice, and does not create an ' +
-      'attorney–client relationship.';
+      'Thank you for reaching out to DeedGuard USA.\n\n' +
+      'We\'ve received your request, and it\'s in good hands. DeedGuard is an attorney-led ' +
+      'home-title monitoring service built for Florida homeowners — pairing AI that re-scans ' +
+      'your property\'s public land records every few days with the judgment of a licensed ' +
+      'Florida real estate attorney. Unlike a call-center "title lock," when something looks ' +
+      'wrong, a real lawyer is on your side.\n\n' +
+      'What you can expect:\n' +
+      '  • We typically turn around every inquiry within 1–2 business days.\n' +
+      '  • A member of our team will review the public records tied to the property you ' +
+      'submitted and follow up with a clear, plain-English summary.\n' +
+      '  • If you\'d like ongoing protection, we\'ll walk you through exactly how DeedGuard ' +
+      'watches your title — no pressure and no fine print.\n\n' +
+      'We genuinely value your inquiry and will respond accordingly. If your matter is ' +
+      'time-sensitive — for example, you\'ve already noticed an unfamiliar deed, lien, or ' +
+      'mortgage filed against your home — simply reply to this email or write to ' +
+      'admin@deedguard.us, and we\'ll prioritize it.\n\n' +
+      'Warm regards,\n\n' +
+      'The DeedGuard USA Team\n' +
+      'Attorney-Led Title Monitoring · Florida\n' +
+      'admin@deedguard.us  |  https://deedguard.us\n' +
+      '“Always Watching. Always Protected.”\n\n' +
+      'This email confirms we received your request. It is general information, not legal ' +
+      'advice, and does not by itself create an attorney–client relationship; that ' +
+      'relationship is formed only through a signed engagement agreement.';
   }
   form.addEventListener('submit', function(){
     var honey = (form.querySelector('[name="_honey"]') || {}).value || '';

@@ -1,0 +1,43 @@
+# Deploys the DeedGuard USA site to GitHub Pages at the custom domain
+# deedguard.us (see CNAME at the repo root).
+#
+# Free URL (no custom domain needed): https://rr634.github.io/deedguard/
+# Runs on push to main and can be run manually from the Actions tab.
+# If the first run needs Pages turned on: Settings -> Pages -> Build and deployment
+#   -> Source: "GitHub Actions".
+name: Deploy DeedGuard to GitHub Pages
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Upload site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "."
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

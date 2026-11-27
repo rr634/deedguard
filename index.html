@@ -358,7 +358,13 @@
       <span class="eyebrow" style="color:var(--emerald-soft)">Free property check</span>
       <h2>See what's recorded against your home.</h2>
       <p class="lede">Enter your address and email — we'll run a free title check and show you how DeedGuard would watch this property. No card required.</p>
-      <form id="checkForm" novalidate>
+      <form id="checkForm" action="https://formsubmit.co/admin@deedguard.us" method="POST">
+        <input type="hidden" name="_subject" value="New DeedGuard title-check request">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_autoresponse" value="">
+        <input type="hidden" name="_next" value="https://deedguard.us/thank-you.html">
+        <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0;width:0">
+        <input type="hidden" id="planField" name="plan" value="">
         <div class="form-row">
           <div class="field">
             <label for="addr">Property address</label>
@@ -582,50 +588,55 @@
     if(wb){ wb.hidden = false; if(window.dgTrack) dgTrack('subscribe_success', {}); }
   }
 
-  // plan buttons -> Stripe Checkout (falls back to the free-check section if payments aren't live yet)
+  // plan buttons -> carry the chosen plan into the free-check form, then scroll to it.
+  // (Card payments via Stripe are Phase 2; every plan starts as a free title check for now.)
+  var planField = document.getElementById('planField');
   document.querySelectorAll('.js-checkout').forEach(function(btn){
     btn.addEventListener('click', function(ev){
       ev.preventDefault();
-      var plan = btn.getAttribute('data-plan');
+      var plan = btn.getAttribute('data-plan') || '';
+      if(planField) planField.value = plan;
       if(window.dgTrack) dgTrack('checkout_click', { plan: plan });
-      var original = btn.textContent;
-      btn.textContent = 'Starting…';
-      fetch('/.netlify/functions/create-checkout', {
-        method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ plan: plan })
-      }).then(function(r){ return r.ok ? r.json() : Promise.reject(); })
-        .then(function(d){ if(d && d.url){ window.location.href = d.url; } else { throw 0; } })
-        .catch(function(){ btn.textContent = original; document.getElementById('check').scrollIntoView({behavior:'smooth'}); });
+      var check = document.getElementById('check');
+      if(check) check.scrollIntoView({behavior:'smooth'});
+      var addr = document.getElementById('addr');
+      if(addr){ setTimeout(function(){ try{ addr.focus({preventScroll:true}); }catch(e){ addr.focus(); } }, 450); }
     });
   });
 
-  // free check form -> lead capture (graceful fallback keeps the static preview working)
+  // Free-check form -> FormSubmit (native POST so the auto-reply fires).
+  // FormSubmit's autoresponder requires a standard POST with reCAPTCHA enabled, so we
+  // let the form submit normally: FormSubmit emails the lead to admin@deedguard.us and
+  // auto-replies to the person, then redirects to /thank-you.html.
   var form = document.getElementById('checkForm');
-  var result = document.getElementById('checkResult');
-  function showResult(ok, html){
-    result.classList.add('show');
-    result.style.background = ok ? 'rgba(16,185,129,.12)' : 'rgba(224,83,61,.12)';
-    result.style.borderColor = ok ? 'rgba(16,185,129,.4)' : 'rgba(224,83,61,.4)';
-    result.innerHTML = html;
+  var autoField = form.querySelector('input[name="_autoresponse"]');
+  if(autoField){
+    autoField.value =
+      'Thanks for requesting your free DeedGuard title check.\n\n' +
+      'We\'ve received your request. A Florida real estate attorney\'s team will review the ' +
+      'public land records for your property and email you what\'s on file — any deeds, ' +
+      'mortgages, liens, or judgments recorded against it.\n\n' +
+      'What happens next:\n' +
+      '  1. We pull your property\'s current records (1–2 business days).\n' +
+      '  2. You get a plain-English summary of what\'s recorded.\n' +
+      '  3. If you want ongoing protection, we\'ll show you how DeedGuard watches your title ' +
+      'every few days — with a real attorney on call.\n\n' +
+      'No card was charged and you haven\'t signed up for anything. If you didn\'t request ' +
+      'this, just ignore this email.\n\n' +
+      '— DeedGuard USA\n' +
+      'Always Watching. Always Protected.\n' +
+      'admin@deedguard.us  |  https://deedguard.us\n\n' +
+      'This message is general information, not legal advice, and does not create an ' +
+      'attorney–client relationship.';
   }
-  form.addEventListener('submit', function(ev){
-    ev.preventDefault();
-    var addr = document.getElementById('addr').value.trim();
-    var email = document.getElementById('email').value.trim();
-    var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-    if(!addr || !emailOk){
-      showResult(false, 'Please enter a valid property address and email so we can run your check.');
-      return;
-    }
-    var btn = form.querySelector('button');
-    if(window.dgTrack) dgTrack('lead_submit', {});
-    btn.textContent = 'Checking…';
-    var success = '<b>You’re on the list.</b> We’ll start a free title check for <b>' +
-      addr.replace(/</g,'&lt;') + '</b> and email the results to ' + email.replace(/</g,'&lt;') + '.';
-    fetch('/.netlify/functions/lead', {
-      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ address: addr, email: email })
-    }).then(function(r){ return r.ok ? r.json() : Promise.reject(); })
-      .then(function(){ showResult(true, success); btn.textContent = 'Check requested ✓'; })
-      .catch(function(){ showResult(true, success + ' <span style="opacity:.7">(demo mode — connect the backend to capture leads)</span>'); btn.textContent = 'Check requested ✓'; });
+  form.addEventListener('submit', function(){
+    var honey = (form.querySelector('[name="_honey"]') || {}).value || '';
+    if(honey){ return; } // bot trap tripped; FormSubmit also drops it server-side
+    var plan = (document.getElementById('planField') || {}).value || '';
+    if(window.dgTrack) dgTrack('lead_submit', { plan: plan });
+    var btn = form.querySelector('button[type="submit"]');
+    if(btn){ btn.textContent = 'Sending…'; btn.disabled = true; }
+    // Let the form submit natively to FormSubmit (do not preventDefault).
   });
 </script>
 </body>

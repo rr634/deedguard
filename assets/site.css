@@ -382,3 +382,7 @@ footer.site .legal{margin-top:16px;font-size:.8rem;color:rgba(244,248,253,.55);
   .mobile-cta .btn{flex:1;padding:14px;}
   body{padding-bottom:70px;}
 }
+
+.doc .cols{columns:2;column-gap:30px;margin-top:10px}
+.doc .cols li{break-inside:avoid}
+@media(max-width:560px){.doc .cols{columns:1}}
